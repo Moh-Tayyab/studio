@@ -9,9 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
-// Default to a location in San Francisco if geolocation is not available
-const SAN_FRANCISCO_LAT = 37.7749;
-const SAN_FRANCISCO_LNG = -122.4194;
+// Default to a location in Karachi if geolocation is not available
+const KARACHI_LAT = 24.8607;
+const KARACHI_LNG = 67.0011;
 
 export default function RideStatusPage({ params }: { params: { id: string } }) {
   const [driverLocation, setDriverLocation] = useState<{lat: number, lng: number} | null>(null);
@@ -41,16 +41,16 @@ export default function RideStatusPage({ params }: { params: { id: string } }) {
           });
         },
         () => {
-          console.warn('Could not get user location. Defaulting to San Francisco.');
+          console.warn('Could not get user location. Defaulting to Karachi.');
           // Use default if permission denied
-          setUserLocation({ lat: SAN_FRANCISCO_LAT, lng: SAN_FRANCISCO_LNG });
-          setDriverLocation({ lat: SAN_FRANCISCO_LAT + 0.02, lng: SAN_FRANCISCO_LNG + 0.02 });
+          setUserLocation({ lat: KARACHI_LAT, lng: KARACHI_LNG });
+          setDriverLocation({ lat: KARACHI_LAT + 0.02, lng: KARACHI_LNG + 0.02 });
         }
       );
     } else {
         // Use default if geolocation not supported
-        setUserLocation({ lat: SAN_FRANCISCO_LAT, lng: SAN_FRANCISCO_LNG });
-        setDriverLocation({ lat: SAN_FRANCISCO_LAT + 0.02, lng: SAN_FRANCISCO_LNG + 0.02 });
+        setUserLocation({ lat: KARACHI_LAT, lng: KARACHI_LNG });
+        setDriverLocation({ lat: KARACHI_LAT + 0.02, lng: KARACHI_LNG + 0.02 });
     }
   }, []);
 

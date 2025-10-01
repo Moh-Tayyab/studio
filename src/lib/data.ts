@@ -12,8 +12,8 @@ const user: User = {
 const upcomingRides: Ride[] = [
   {
     id: '1',
-    pickupLocation: '123 Main St, Anytown, USA',
-    destination: 'Anytown Airport (ATW)',
+    pickupLocation: 'Plot 123, Street 5, Clifton Block 4, Karachi',
+    destination: 'Jinnah International Airport (KHI)',
     date: '2024-08-15',
     time: '14:30',
     vehicleType: 'Premium',
@@ -21,8 +21,8 @@ const upcomingRides: Ride[] = [
   },
   {
     id: '2',
-    pickupLocation: 'Work, 456 Business Ave',
-    destination: 'Home, 789 Residential Rd',
+    pickupLocation: 'I.I. Chundrigar Road, Karachi',
+    destination: 'DHA Phase 6, Karachi',
     date: '2024-08-16',
     time: '18:00',
     vehicleType: 'Standard',
@@ -33,8 +33,8 @@ const upcomingRides: Ride[] = [
 const pastRides: Ride[] = [
   {
     id: '3',
-    pickupLocation: 'Home, 789 Residential Rd',
-    destination: 'Downtown Restaurant',
+    pickupLocation: 'DHA Phase 6, Karachi',
+    destination: 'Do Darya, Karachi',
     date: '2024-08-01',
     time: '19:00',
     cost: 25.50,
@@ -43,8 +43,8 @@ const pastRides: Ride[] = [
   },
   {
     id: '4',
-    pickupLocation: 'Anytown Airport (ATW)',
-    destination: 'Home, 789 Residential Rd',
+    pickupLocation: 'Jinnah International Airport (KHI)',
+    destination: 'DHA Phase 6, Karachi',
     date: '2024-07-28',
     time: '22:00',
     cost: 45.00,
@@ -53,8 +53,8 @@ const pastRides: Ride[] = [
   },
   {
     id: '5',
-    pickupLocation: 'Home, 789 Residential Rd',
-    destination: 'Work, 456 Business Ave',
+    pickupLocation: 'DHA Phase 6, Karachi',
+    destination: 'I.I. Chundrigar Road, Karachi',
     date: '2024-07-28',
     time: '08:30',
     cost: 15.75,
@@ -63,8 +63,8 @@ const pastRides: Ride[] = [
   },
     {
     id: '6',
-    pickupLocation: 'Work, 456 Business Ave',
-    destination: 'Gym, 101 Fitness Ln',
+    pickupLocation: 'I.I. Chundrigar Road, Karachi',
+    destination: 'Shapes Gym, Tariq Road, Karachi',
     date: '2024-07-27',
     time: '17:30',
     cost: 12.20,
@@ -73,7 +73,7 @@ const pastRides: Ride[] = [
   },
 ];
 
-export const frequentLocations = ['Home, 789 Residential Rd', 'Work, 456 Business Ave', 'Anytown Airport (ATW)'];
+export const frequentLocations = ['DHA Phase 6, Karachi', 'I.I. Chundrigar Road, Karachi', 'Jinnah International Airport (KHI)'];
 
 export const getUpcomingRides = async (): Promise<Ride[]> => {
   return new Promise(resolve => setTimeout(() => resolve(upcomingRides), 500));
