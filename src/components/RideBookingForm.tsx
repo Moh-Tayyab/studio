@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
-import { format } from 'date-fns';
+import { format, parse } from 'date-fns';
 import {
   ArrowRight,
   Calendar as CalendarIcon,
@@ -213,17 +213,70 @@ export function RideBookingForm() {
     }
   };
 
+  const scheduleNotification = (pickupTime: Date, destination: string) => {
+    const NOTIFICATION_LEAD_TIME = 5 * 60 * 1000; // 5 minutes in milliseconds
+    const notificationTime = pickupTime.getTime() - NOTIFICATION_LEAD_TIME;
+    const now = new Date().getTime();
+
+    if (notificationTime > now) {
+      const delay = notificationTime - now;
+      setTimeout(() => {
+        const notification = new Notification('Your ride is approaching!', {
+          body: `Time to head out for your trip to ${destination}. Your driver will arrive in about 5 minutes.`,
+          icon: '/car-marker.svg'
+        });
+      }, delay);
+    }
+  };
+
+
+  const requestNotificationPermissionAndSchedule = (pickupTime: Date, destination: string) => {
+    if (!('Notification' in window)) {
+      toast({
+        variant: 'destructive',
+        title: 'Notifications not supported',
+        description: 'This browser does not support desktop notifications.',
+      });
+      return;
+    }
+
+    if (Notification.permission === 'granted') {
+      scheduleNotification(pickupTime, destination);
+    } else if (Notification.permission !== 'denied') {
+      Notification.requestPermission().then((permission) => {
+        if (permission === 'granted') {
+          scheduleNotification(pickupTime, destination);
+        } else {
+          toast({
+            title: 'Notification permission denied',
+            description: 'You won\'t receive a reminder for your ride.',
+          });
+        }
+      });
+    }
+  };
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     toast({
       title: 'Ride Booked!',
       description: `Your ${values.vehicleType} ride has been successfully booked.`,
     });
-    console.log(values);
     
+    if (values.schedule && values.date && values.time) {
+      const [hours, minutes] = values.time.split(':');
+      const pickupDateTime = new Date(values.date);
+      pickupDateTime.setHours(parseInt(hours, 10));
+      pickupDateTime.setMinutes(parseInt(minutes, 10));
+      
+      requestNotificationPermissionAndSchedule(pickupDateTime, values.destination);
+    }
+
     // In a real app, this would be a unique ID from the backend
     const rideId = '12345';
-    router.push(`/ride/${rideId}`);
+    // For scheduled rides, we don't navigate immediately.
+    if (!values.schedule) {
+        router.push(`/ride/${rideId}`);
+    }
 
     form.reset();
     setIsScheduling(false);
