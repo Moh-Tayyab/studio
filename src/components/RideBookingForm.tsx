@@ -11,6 +11,7 @@ import {
   Car,
   Clock,
   MapPin,
+  Users,
 } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -77,59 +78,65 @@ export function RideBookingForm() {
   return (
     <Card className="w-full shadow-lg">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Car className="h-6 w-6" />
-          Book a Ride
+        <CardTitle className="flex items-center gap-2 text-2xl font-bold">
+          <Car className="h-6 w-6 text-primary" />
+          <span>Book Your Ride</span>
         </CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="pickup"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Pickup Location</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input placeholder="Enter pickup address" {...field} className="pl-10" />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="destination"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Destination</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                       <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input placeholder="Enter destination address" {...field} className="pl-10" />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="space-y-4">
+              <FormField
+                control={form.control}
+                name="pickup"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="font-semibold">Pickup Location</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input placeholder="Enter pickup address" {...field} className="pl-10 h-11" />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="destination"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="font-semibold">Destination</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input placeholder="Enter destination address" {...field} className="pl-10 h-11" />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            
             <FormField
               control={form.control}
               name="vehicleType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Vehicle Type</FormLabel>
-                  <Select
+                  <FormLabel className="font-semibold">Vehicle Type</FormLabel>
+                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
                   >
                     <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a vehicle type" />
+                      <SelectTrigger className="h-11">
+                        <div className="flex items-center gap-3">
+                           <Users className="h-5 w-5 text-muted-foreground" />
+                           <SelectValue placeholder="Select a vehicle type" />
+                        </div>
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -147,9 +154,9 @@ export function RideBookingForm() {
               control={form.control}
               name="schedule"
               render={({ field }) => (
-                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                   <div className="space-y-0.5">
-                    <FormLabel>Schedule for later</FormLabel>
+                    <FormLabel className="text-base">Schedule for later</FormLabel>
                   </div>
                   <FormControl>
                     <Switch
@@ -165,7 +172,7 @@ export function RideBookingForm() {
             />
 
             {isScheduling && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in fade-in-20">
                 <FormField
                   control={form.control}
                   name="date"
@@ -178,16 +185,16 @@ export function RideBookingForm() {
                             <Button
                               variant={'outline'}
                               className={cn(
-                                'w-full pl-3 text-left font-normal',
+                                'w-full justify-start pl-3 text-left font-normal h-11',
                                 !field.value && 'text-muted-foreground'
                               )}
                             >
+                              <CalendarIcon className="mr-2 h-4 w-4" />
                               {field.value ? (
                                 format(field.value, 'PPP')
                               ) : (
                                 <span>Pick a date</span>
                               )}
-                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                             </Button>
                           </FormControl>
                         </PopoverTrigger>
@@ -214,7 +221,7 @@ export function RideBookingForm() {
                        <FormControl>
                         <div className="relative">
                           <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <Input type="time" {...field} className="pl-10" />
+                          <Input type="time" {...field} className="pl-10 h-11" />
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -224,9 +231,9 @@ export function RideBookingForm() {
               </div>
             )}
 
-            <Button type="submit" className="w-full" size="lg">
-              {isScheduling ? 'Schedule Ride' : 'Book Now'}
-              <ArrowRight className="ml-2 h-4 w-4" />
+            <Button type="submit" className="w-full text-lg font-semibold" size="lg">
+              {isScheduling ? 'Schedule Ride' : 'Book a Ride Now'}
+              <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
           </form>
         </Form>
