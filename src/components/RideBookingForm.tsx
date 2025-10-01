@@ -1,6 +1,8 @@
+
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -57,6 +59,7 @@ export function RideBookingForm() {
   const [isScheduling, setIsScheduling] = useState(false);
   const [isDetectingLocation, setIsDetectingLocation] = useState(false);
   const { toast } = useToast();
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -109,6 +112,11 @@ export function RideBookingForm() {
       description: `Your ${values.vehicleType} ride has been successfully booked.`,
     });
     console.log(values);
+    
+    // In a real app, this would be a unique ID from the backend
+    const rideId = '12345';
+    router.push(`/ride/${rideId}`);
+
     form.reset();
     setIsScheduling(false);
   }
