@@ -10,6 +10,8 @@ import {
   Calendar as CalendarIcon,
   Car,
   Clock,
+  Crosshair,
+  Loader2,
   MapPin,
   Users,
 } from 'lucide-react';
@@ -53,6 +55,7 @@ const formSchema = z.object({
 
 export function RideBookingForm() {
   const [isScheduling, setIsScheduling] = useState(false);
+  const [isDetectingLocation, setIsDetectingLocation] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -64,6 +67,41 @@ export function RideBookingForm() {
       schedule: false,
     },
   });
+
+  const handleDetectLocation = () => {
+    setIsDetectingLocation(true);
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          // In a real app, you'd use a geocoding service to convert lat/lng to an address.
+          // For this demo, we'll just use a placeholder.
+          form.setValue('pickup', 'My Current Location');
+          setIsDetectingLocation(false);
+          toast({
+            title: 'Location Detected',
+            description: 'Pickup location has been set to your current location.',
+          });
+        },
+        (error) => {
+          console.error("Geolocation error:", error);
+          setIsDetectingLocation(false);
+          toast({
+            variant: 'destructive',
+            title: 'Location Error',
+            description: 'Could not detect your location. Please grant permission or enter it manually.',
+          });
+        }
+      );
+    } else {
+      setIsDetectingLocation(false);
+      toast({
+        variant: 'destructive',
+        title: 'Unsupported Browser',
+        description: 'Geolocation is not supported by your browser.',
+      });
+    }
+  };
+
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     toast({
@@ -96,7 +134,22 @@ export function RideBookingForm() {
                     <FormControl>
                       <div className="relative">
                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        <Input placeholder="Enter pickup address" {...field} className="pl-10 h-11" />
+                        <Input placeholder="Enter pickup address" {...field} className="pl-10 h-11 pr-12" />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8"
+                          onClick={handleDetectLocation}
+                          disabled={isDetectingLocation}
+                          aria-label="Detect current location"
+                        >
+                          {isDetectingLocation ? (
+                            <Loader2 className="h-5 w-5 animate-spin" />
+                          ) : (
+                            <Crosshair className="h-5 w-5 text-muted-foreground" />
+                          )}
+                        </Button>
                       </div>
                     </FormControl>
                     <FormMessage />
