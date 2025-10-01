@@ -41,11 +41,11 @@ export function TripSuggestion() {
   };
 
   return (
-    <Card className="shadow-lg">
+    <Card className="shadow-2xl bg-card/60 backdrop-blur-xl border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Sparkles className="h-6 w-6 text-primary" />
-          Trip Suggestion
+          Need a Ride?
         </CardTitle>
         <CardDescription>
           Let AI predict your next destination based on your travel habits.
@@ -56,7 +56,7 @@ export function TripSuggestion() {
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         ) : suggestion ? (
           <div className="text-center space-y-2">
-            <p className="text-lg font-semibold text-foreground">
+            <p className="text-2xl font-bold text-foreground">
               {suggestion.suggestedDestination}
             </p>
             <p className="text-sm text-muted-foreground italic">
@@ -64,17 +64,22 @@ export function TripSuggestion() {
             </p>
           </div>
         ) : (
-          <p className="text-muted-foreground">Click the button to get a suggestion.</p>
+          <p className="text-muted-foreground">Click the button for an intelligent suggestion.</p>
         )}
       </CardContent>
-      <CardFooter className="flex justify-center">
+      <CardFooter className="flex-col gap-4">
         {suggestion ? (
+           <div className="flex w-full gap-2">
+            <Button onClick={handleSuggest} disabled={isLoading} variant="outline" className="w-full">
+                Try again
+            </Button>
             <Button onClick={() => {}} className="w-full">
                 Book this trip
                 <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
+            </div>
         ) : (
-            <Button onClick={handleSuggest} disabled={isLoading} className="w-full">
+            <Button onClick={handleSuggest} disabled={isLoading} className="w-full h-12 text-base">
                 {isLoading ? 'Thinking...' : 'Suggest My Next Trip'}
             </Button>
         )}

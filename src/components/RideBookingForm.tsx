@@ -108,7 +108,7 @@ function LocationInput({ field, form, handleDetectLocation, isDetectingLocation,
             onChange={handleInputChange}
             onFocus={() => setShowSuggestions(true)}
             onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-            className="pl-10 h-11 pr-12"
+            className="pl-10 h-12 pr-12 text-base"
             autoComplete="off"
           />
           {name === 'pickup' && (
@@ -116,25 +116,25 @@ function LocationInput({ field, form, handleDetectLocation, isDetectingLocation,
               type="button"
               variant="ghost"
               size="icon"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9"
               onClick={handleDetectLocation}
               disabled={isDetectingLocation}
               aria-label="Detect current location"
             >
               {isDetectingLocation ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
+                <Loader2 className="h-5 w-5 animate-spin text-primary" />
               ) : (
-                <Crosshair className="h-5 w-5 text-muted-foreground" />
+                <Crosshair className="h-5 w-5 text-muted-foreground hover:text-primary" />
               )}
             </Button>
           )}
 
           {showSuggestions && (
-            <Card className="absolute z-10 w-full mt-1 shadow-lg">
+            <Card className="absolute z-10 w-full mt-2 shadow-xl bg-card/80 backdrop-blur-sm">
               <CardContent className="p-2">
                 {isLoading ? (
-                  <div className="flex items-center justify-center p-2">
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                  <div className="flex items-center justify-center p-4">
+                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
                   </div>
                 ) : (
                   <ul className="space-y-1">
@@ -143,7 +143,7 @@ function LocationInput({ field, form, handleDetectLocation, isDetectingLocation,
                         <Button
                           type="button"
                           variant="ghost"
-                          className="w-full justify-start h-auto py-2 px-3 text-left"
+                          className="w-full justify-start h-auto py-2.5 px-3 text-left text-base"
                           onClick={() => handleSuggestionClick(suggestion)}
                         >
                           {suggestion}
@@ -283,11 +283,10 @@ export function RideBookingForm() {
   }
 
   return (
-    <Card className="w-full shadow-lg">
+    <Card className="w-full shadow-2xl bg-card/60 backdrop-blur-xl border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-2xl font-bold">
-          <Car className="h-6 w-6 text-primary" />
-          <span>Book Your Ride</span>
+          Book Your Next Ride
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -333,7 +332,7 @@ export function RideBookingForm() {
                     defaultValue={field.value}
                   >
                     <FormControl>
-                      <SelectTrigger className="h-11">
+                      <SelectTrigger className="h-12 text-base">
                         <div className="flex items-center gap-3">
                            <Users className="h-5 w-5 text-muted-foreground" />
                            <SelectValue placeholder="Select a vehicle type" />
@@ -357,7 +356,7 @@ export function RideBookingForm() {
               render={({ field }) => (
                 <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                   <div className="space-y-0.5">
-                    <FormLabel className="text-base">Schedule for later</FormLabel>
+                    <FormLabel className="text-base font-semibold">Schedule for later</FormLabel>
                   </div>
                   <FormControl>
                     <Switch
@@ -386,7 +385,7 @@ export function RideBookingForm() {
                             <Button
                               variant={'outline'}
                               className={cn(
-                                'w-full justify-start pl-3 text-left font-normal h-11',
+                                'w-full justify-start pl-3 text-left font-normal h-12 text-base',
                                 !field.value && 'text-muted-foreground'
                               )}
                             >
@@ -422,7 +421,7 @@ export function RideBookingForm() {
                        <FormControl>
                         <div className="relative">
                           <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <Input type="time" {...field} className="pl-10 h-11" />
+                          <Input type="time" {...field} className="pl-10 h-12 text-base" />
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -432,7 +431,7 @@ export function RideBookingForm() {
               </div>
             )}
 
-            <Button type="submit" className="w-full text-lg font-semibold" size="lg">
+            <Button type="submit" className="w-full text-lg font-semibold h-14" size="lg">
               {isScheduling ? 'Schedule Ride' : 'Book a Ride Now'}
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
