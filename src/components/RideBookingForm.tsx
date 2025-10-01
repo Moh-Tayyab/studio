@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -45,6 +45,8 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
+import { getLocationSuggestions } from '@/app/actions';
+import { frequentLocations } from '@/lib/data';
 
 const formSchema = z.object({
   pickup: z.string().min(1, 'Pickup location is required.'),
@@ -54,6 +56,112 @@ const formSchema = z.object({
   date: z.date().optional(),
   time: z.string().optional(),
 });
+
+function LocationInput({ field, form, handleDetectLocation, isDetectingLocation, label, name }: any) {
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
+  const fetchSuggestions = async (query: string) => {
+    setIsLoading(true);
+    const result = await getLocationSuggestions(query);
+    if (result.success && result.data) {
+      setSuggestions(result.data);
+    } else {
+      setSuggestions([]);
+    }
+    setIsLoading(false);
+    setShowSuggestions(true);
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    field.onChange(e);
+    const query = e.target.value;
+    if (query.length > 2) {
+      fetchSuggestions(query);
+    } else {
+      setSuggestions(frequentLocations.slice(0, 4));
+      setShowSuggestions(true);
+    }
+  };
+
+  const handleSuggestionClick = (suggestion: string) => {
+    form.setValue(name, suggestion);
+    setShowSuggestions(false);
+  };
+  
+  useEffect(() => {
+    if (field.value === '') {
+       setSuggestions(frequentLocations.slice(0, 4));
+    }
+  }, [field.value]);
+
+  return (
+    <FormItem>
+      <FormLabel className="font-semibold">{label}</FormLabel>
+      <FormControl>
+        <div className="relative">
+          <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+          <Input
+            placeholder={`Enter ${label.toLowerCase()} address`}
+            {...field}
+            onChange={handleInputChange}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+            className="pl-10 h-11 pr-12"
+            autoComplete="off"
+          />
+          {name === 'pickup' && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8"
+              onClick={handleDetectLocation}
+              disabled={isDetectingLocation}
+              aria-label="Detect current location"
+            >
+              {isDetectingLocation ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <Crosshair className="h-5 w-5 text-muted-foreground" />
+              )}
+            </Button>
+          )}
+
+          {showSuggestions && (
+            <Card className="absolute z-10 w-full mt-1 shadow-lg">
+              <CardContent className="p-2">
+                {isLoading ? (
+                  <div className="flex items-center justify-center p-2">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                  </div>
+                ) : (
+                  <ul className="space-y-1">
+                    {suggestions.map((suggestion, index) => (
+                      <li key={index}>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          className="w-full justify-start h-auto py-2 px-3 text-left"
+                          onClick={() => handleSuggestionClick(suggestion)}
+                        >
+                          {suggestion}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </FormControl>
+      <FormMessage />
+    </FormItem>
+  );
+}
+
 
 export function RideBookingForm() {
   const [isScheduling, setIsScheduling] = useState(false);
@@ -137,47 +245,26 @@ export function RideBookingForm() {
                 control={form.control}
                 name="pickup"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="font-semibold">Pickup Location</FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        <Input placeholder="Enter pickup address" {...field} className="pl-10 h-11 pr-12" />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 w-8"
-                          onClick={handleDetectLocation}
-                          disabled={isDetectingLocation}
-                          aria-label="Detect current location"
-                        >
-                          {isDetectingLocation ? (
-                            <Loader2 className="h-5 w-5 animate-spin" />
-                          ) : (
-                            <Crosshair className="h-5 w-5 text-muted-foreground" />
-                          )}
-                        </Button>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                  <LocationInput 
+                    field={field} 
+                    form={form} 
+                    handleDetectLocation={handleDetectLocation} 
+                    isDetectingLocation={isDetectingLocation}
+                    label="Pickup Location"
+                    name="pickup"
+                  />
                 )}
               />
               <FormField
                 control={form.control}
                 name="destination"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="font-semibold">Destination</FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                        <Input placeholder="Enter destination address" {...field} className="pl-10 h-11" />
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
+                  <LocationInput 
+                    field={field} 
+                    form={form} 
+                    label="Destination"
+                    name="destination"
+                  />
                 )}
               />
             </div>
