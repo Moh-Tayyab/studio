@@ -14,8 +14,8 @@ const SAN_FRANCISCO_LAT = 37.7749;
 const SAN_FRANCISCO_LNG = -122.4194;
 
 export default function RideStatusPage({ params }: { params: { id: string } }) {
-  const [driverLocation, setDriverLocation] = useState({ lat: SAN_FRANCISCO_LAT, lng: SAN_FRANCISCO_LNG });
-  const [userLocation, setUserLocation] = useState({ lat: SAN_FRANCISCO_LAT + 0.01, lng: SAN_FRANCISCO_LNG + 0.01 });
+  const [driverLocation, setDriverLocation] = useState<{lat: number, lng: number} | null>(null);
+  const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
 
   const driverAvatar = PlaceHolderImages.find((img) => img.id === 'driver-avatar');
 
@@ -29,10 +29,11 @@ export default function RideStatusPage({ params }: { params: { id: string } }) {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          setUserLocation({
+          const userPos = {
             lat: position.coords.latitude,
             lng: position.coords.longitude,
-          });
+          };
+          setUserLocation(userPos);
           // For demo, place driver nearby
           setDriverLocation({
             lat: position.coords.latitude + 0.02,
@@ -41,23 +42,45 @@ export default function RideStatusPage({ params }: { params: { id: string } }) {
         },
         () => {
           console.warn('Could not get user location. Defaulting to San Francisco.');
+          // Use default if permission denied
+          setUserLocation({ lat: SAN_FRANCISCO_LAT, lng: SAN_FRANCISCO_LNG });
+          setDriverLocation({ lat: SAN_FRANCISCO_LAT + 0.02, lng: SAN_FRANCISCO_LNG + 0.02 });
         }
       );
+    } else {
+        // Use default if geolocation not supported
+        setUserLocation({ lat: SAN_FRANCISCO_LAT, lng: SAN_FRANCISCO_LNG });
+        setDriverLocation({ lat: SAN_FRANCISCO_LAT + 0.02, lng: SAN_FRANCISCO_LNG + 0.02 });
     }
-
-    // Simulate driver movement
-    const interval = setInterval(() => {
-      setDriverLocation((prev) => ({
-        lat: prev.lat - 0.0001,
-        lng: prev.lng - 0.0001,
-      }));
-    }, 2000);
-
-    return () => clearInterval(interval);
   }, []);
 
-  if (!isLoaded) {
-    return <div className="flex items-center justify-center h-screen">Loading map...</div>;
+  useEffect(() => {
+    // Simulate driver movement towards user
+    if (driverLocation && userLocation) {
+        const interval = setInterval(() => {
+            setDriverLocation((prev) => {
+                if (!prev) return null;
+                const latDiff = userLocation.lat - prev.lat;
+                const lngDiff = userLocation.lng - prev.lng;
+
+                // Stop moving if very close
+                if (Math.abs(latDiff) < 0.0001 && Math.abs(lngDiff) < 0.0001) {
+                    clearInterval(interval);
+                    return prev;
+                }
+
+                return {
+                    lat: prev.lat + latDiff * 0.1,
+                    lng: prev.lng + lngDiff * 0.1,
+                };
+            });
+        }, 2000);
+        return () => clearInterval(interval);
+    }
+  }, [driverLocation, userLocation]);
+
+  if (!isLoaded || !userLocation) {
+    return <div className="flex items-center justify-center h-screen">Loading map and location...</div>;
   }
   
   if (!process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY) {
@@ -91,8 +114,8 @@ export default function RideStatusPage({ params }: { params: { id: string } }) {
             ]
         }}
       >
-        <Marker position={driverLocation} icon={{ url: '/car-marker.svg', scaledSize: new window.google.maps.Size(40, 40) }} />
-        <Marker position={userLocation} />
+        {driverLocation && <Marker position={driverLocation} icon={{ url: '/car-marker.svg', scaledSize: new window.google.maps.Size(40, 40) }} />}
+        {userLocation && <Marker position={userLocation} />}
       </GoogleMap>
       <Card className="absolute bottom-4 left-4 right-4 max-w-md mx-auto shadow-2xl">
         <CardHeader className="pb-4">
