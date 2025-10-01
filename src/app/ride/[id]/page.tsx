@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { GoogleMap, useJsApiLoader, Marker } from '@react-google-maps/api';
-import { Car, Clock, Star } from 'lucide-react';
+import { Car, Clock, Star, Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -106,6 +106,7 @@ const mapStyles = [
 export default function RideStatusPage({ params }: { params: { id: string } }) {
   const [driverLocation, setDriverLocation] = useState<{lat: number, lng: number} | null>(null);
   const [userLocation, setUserLocation] = useState<{lat: number, lng: number} | null>(null);
+  const [mapCenter, setMapCenter] = useState({ lat: KARACHI_LAT, lng: KARACHI_LNG });
 
   const driverAvatar = PlaceHolderImages.find((img) => img.id === 'driver-avatar');
 
@@ -115,34 +116,53 @@ export default function RideStatusPage({ params }: { params: { id: string } }) {
   });
 
   useEffect(() => {
-    // Get user's location
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const userPos = {
+    let watchId: number;
+
+    const handleSuccess = (position: GeolocationPosition) => {
+        const userPos = {
             lat: position.coords.latitude,
             lng: position.coords.longitude,
-          };
-          setUserLocation(userPos);
-          // For demo, place driver nearby
-          setDriverLocation({
-            lat: position.coords.latitude + 0.02,
-            lng: position.coords.longitude + 0.02,
-          });
-        },
-        () => {
-          console.warn('Could not get user location. Defaulting to Karachi.');
-          // Use default if permission denied
-          setUserLocation({ lat: KARACHI_LAT, lng: KARACHI_LNG });
-          setDriverLocation({ lat: KARACHI_LAT + 0.02, lng: KARACHI_LNG + 0.02 });
+        };
+        setUserLocation(userPos);
+        setMapCenter(userPos);
+
+        // For demo, initialize driver's location once user's location is known
+        if (!driverLocation) {
+            setDriverLocation({
+                lat: userPos.lat + 0.02,
+                lng: userPos.lng + 0.02,
+            });
         }
-      );
+    };
+
+    const handleError = () => {
+        console.warn('Could not get user location. Defaulting to Karachi.');
+        if (!userLocation) { // Only set default if no location is set
+            const defaultPos = { lat: KARACHI_LAT, lng: KARACHI_LNG };
+            setUserLocation(defaultPos);
+            setMapCenter(defaultPos);
+            setDriverLocation({ lat: KARACHI_LAT + 0.02, lng: KARACHI_LNG + 0.02 });
+        }
+    };
+
+    if (navigator.geolocation) {
+        // Use watchPosition to get continuous updates
+        watchId = navigator.geolocation.watchPosition(handleSuccess, handleError, {
+            enableHighAccuracy: true,
+            timeout: 5000,
+            maximumAge: 0,
+        });
     } else {
-        // Use default if geolocation not supported
-        setUserLocation({ lat: KARACHI_LAT, lng: KARACHI_LNG });
-        setDriverLocation({ lat: KARACHI_LAT + 0.02, lng: KARACHI_LNG + 0.02 });
+        handleError();
     }
-  }, []);
+    
+    // Cleanup function to stop watching when the component unmounts
+    return () => {
+        if (watchId) {
+            navigator.geolocation.clearWatch(watchId);
+        }
+    };
+  }, [driverLocation, userLocation]); // Rerun if driverLocation changes to initialize if needed
 
   useEffect(() => {
     // Simulate driver movement towards user
@@ -169,11 +189,11 @@ export default function RideStatusPage({ params }: { params: { id: string } }) {
     }
   }, [driverLocation, userLocation]);
 
-  if (!isLoaded || !userLocation) {
+  if (!isLoaded) {
     return <div className="flex items-center justify-center h-screen bg-background">
         <div className="text-center">
             <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
-            <p className="text-lg font-semibold">Loading Map & Location</p>
+            <p className="text-lg font-semibold">Loading Map...</p>
             <p className="text-muted-foreground">Please wait a moment...</p>
         </div>
     </div>;
@@ -196,7 +216,7 @@ export default function RideStatusPage({ params }: { params: { id: string } }) {
     <div className="relative h-[calc(100vh-4rem)]">
       <GoogleMap
         mapContainerStyle={{ width: '100%', height: '100%' }}
-        center={userLocation}
+        center={mapCenter}
         zoom={14}
         options={{
             disableDefaultUI: true,
@@ -243,3 +263,5 @@ export default function RideStatusPage({ params }: { params: { id: string } }) {
     </div>
   );
 }
+
+    
